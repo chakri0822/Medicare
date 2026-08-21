@@ -1,0 +1,4 @@
+import mongoose from 'mongoose';
+const patientSchema=new mongoose.Schema({patientId:{type:String,unique:true,index:true},name:{type:String,required:true,trim:true},dob:{type:Date,required:true},gender:{type:String,enum:['Male','Female','Other'],required:true},phone:{type:String,required:true,trim:true},email:{type:String,trim:true,lowercase:true},bloodGroup:{type:String,enum:['A+','A-','B+','B-','AB+','AB-','O+','O-','Unknown'],default:'Unknown'},address:{type:String,trim:true},emergencyContact:{name:String,phone:String},medicalHistory:[String],allergies:[String]},{timestamps:true});
+patientSchema.pre('save',async function(next){if(this.patientId)return next();const count=await mongoose.model('Patient').countDocuments();this.patientId=`PAT-${String(count+1).padStart(5,'0')}`;next();});
+export default mongoose.model('Patient',patientSchema);
